@@ -18,7 +18,7 @@ const SCENARIO_LIST = [
   { id: 7, label: 'S7 71 ang (176 Hz)' },
 ]
 
-function BModeCanvas({ encoded, dynRange, cmap, title, subtitle }) {
+function BModeCanvas({ encoded, dynRange, cmap, title, subtitle, aspect = 0.42 }) {
   const ref = useRef(null)
   const decoded = useMemo(() => decodeF32(encoded), [encoded])
 
@@ -30,7 +30,7 @@ function BModeCanvas({ encoded, dynRange, cmap, title, subtitle }) {
 
   return (
     <div className="canvas-box">
-      <canvas ref={ref} style={{ aspectRatio: '0.45 / 1', maxHeight: 330, objectFit: 'contain' }} />
+      <canvas ref={ref} style={{ height: 330, width: Math.round(330 * aspect) }} />
       <div className="canvas-caption">{title}</div>
       {subtitle && <div style={{ fontSize: '0.73rem', color: '#64748b' }}>{subtitle}</div>}
     </div>
@@ -623,9 +623,9 @@ export default function App() {
             {phantom === 'inclusions' && progressive && activeProgSnap && (
               <div className="card">
                 <h4>🎬 Live Progressive Compounding (Paper Fig. 11 — 1 → 71 Angles)</h4>
-                <div className="grid-2" style={{ alignItems: 'center' }}>
-                  <div className="canvas-box">
-                    <canvas ref={progCanvasRef} style={{ maxHeight: 340, objectFit: 'contain' }} />
+                <div className="grid-2" style={{ gridTemplateColumns: 'auto 1fr', alignItems: 'center', gap: 22 }}>
+                  <div className="canvas-box" style={{ padding: '12px 18px' }}>
+                    <canvas ref={progCanvasRef} style={{ height: 360, width: 162 }} />
                     <div className="canvas-caption">
                       {activeProgSnap.n_angles} Angle{activeProgSnap.n_angles > 1 ? 's' : ''} · {activeProgSnap.frame_rate} Hz
                     </div>
@@ -688,6 +688,7 @@ export default function App() {
                         encoded={o.bmode}
                         dynRange={dynRange}
                         cmap={cmap}
+                        aspect={phantom === 'points' ? 0.67 : 0.45}
                         title={`${o.name} (${o.frame_rate} Hz)`}
                         subtitle={
                           phantom === 'inclusions' && o.metrics?.mean_cr_large != null

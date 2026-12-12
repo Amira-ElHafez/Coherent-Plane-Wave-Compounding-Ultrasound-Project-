@@ -8,6 +8,9 @@ import {
   drawSpeedMapCanvas,
 } from './utils/canvasRender.js'
 
+// Feature flag: flip to true anytime to instantly restore Tab 1 (B-Mode & Compounding)
+const SHOW_BMODE_TAB = false
+
 const SCENARIO_LIST = [
   { id: 1, label: 'S1 plane (12.5 kHz)' },
   { id: 2, label: 'S2 mono (100 Hz)' },
@@ -120,7 +123,7 @@ export default function App() {
   const [runtimeMode, setRuntimeMode] = useState('detecting')
   const [manifest, setManifest] = useState(null)
   const [info, setInfo] = useState(null)
-  const [activeTab, setActiveTab] = useState('tab1')
+  const [activeTab, setActiveTab] = useState(SHOW_BMODE_TAB ? 'tab1' : 'tab3')
 
   // In-memory cache for static JSON files (0 ms repeat toggle switching!)
   const dataCacheRef = useRef({})
@@ -515,10 +518,13 @@ export default function App() {
   const curIntFrame = activeElRun ? Math.floor(elFrameFloat) % activeElRun.wave_1d.length : 0
   const curTimeMs = activeElRun ? activeElRun.times_ms[curIntFrame] : 0
 
+  const showSidebar = !isStatic || SHOW_BMODE_TAB
+
   return (
-    <div className="layout">
+    <div className="layout" style={!showSidebar ? { gridTemplateColumns: '1fr' } : undefined}>
       {/* SIDEBAR — Minimal & Clean */}
-      <aside className="sidebar">
+      {showSidebar && (
+        <aside className="sidebar">
         <h3>Display</h3>
 
         {!isStatic && (
@@ -574,9 +580,10 @@ export default function App() {
           </details>
         )}
       </aside>
+      )}
 
       {/* MAIN CONTENT */}
-      <main className="main">
+      <main className="main" style={!showSidebar ? { margin: '0 auto' } : undefined}>
         <div className="hero">
           <div>
             <div className="hero-title">Coherent Plane-Wave Compounding &amp; Elastography</div>
@@ -586,16 +593,18 @@ export default function App() {
           </div>
         </div>
 
-        {/* TABS — 3 Focused Tabs */}
+        {/* TABS */}
         <div className="tabs">
-          <button className={`tab-btn ${activeTab === 'tab1' ? 'active' : ''}`} onClick={() => setActiveTab('tab1')}>
-            1. B-Mode &amp; Compounding
+          {SHOW_BMODE_TAB && (
+            <button className={`tab-btn ${activeTab === 'tab1' ? 'active' : ''}`} onClick={() => setActiveTab('tab1')}>
+              1. B-Mode &amp; Compounding
+            </button>
+          )}
+          <button className={`tab-btn ${activeTab === 'tab3' ? 'active' : ''}`} onClick={() => setActiveTab('tab3')}>
+            {SHOW_BMODE_TAB ? '3. Shear Wave Elastography' : '1. Shear Wave Elastography'}
           </button>
           <button className={`tab-btn ${activeTab === 'tab2' ? 'active' : ''}`} onClick={() => setActiveTab('tab2')}>
-            2. Metrics &amp; Table I
-          </button>
-          <button className={`tab-btn ${activeTab === 'tab3' ? 'active' : ''}`} onClick={() => setActiveTab('tab3')}>
-            3. Shear Wave Elastography
+            {SHOW_BMODE_TAB ? '2. Metrics & Table I' : '2. Metrics & Table I'}
           </button>
         </div>
 

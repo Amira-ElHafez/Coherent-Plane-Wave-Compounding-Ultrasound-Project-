@@ -62,26 +62,21 @@ def _package_scenario_output(phantom: str, s: int, o: dict, ph: dict, cfg: dict,
     progressive_payload = None
 
     if phantom == "inclusions":
-        cr = se.contrast_metrics(o["env"], ph, o["xg"], o["zg"], False)
-        cnr = se.contrast_metrics(o["env"], ph, o["xg"], o["zg"], True)
+        cr = se.contrast_metrics(o["env"], ph, o["xg"], o["zg"])
         sm = ph["r"] < 3.0 * cfg["lambda"]
         lg = ~sm
         item["metrics"] = {
             "depths_mm": _clean_list(ph["inc"][sm, 1] * 1e3),
             "cr_small": _clean_list(cr[sm]),
             "cr_large": _clean_list(cr[lg]),
-            "cnr_small": _clean_list(cnr[sm]),
-            "cnr_large": _clean_list(cnr[lg]),
             "mean_cr_small": _clean_float(np.mean(cr[sm])),
             "mean_cr_large": _clean_float(np.mean(cr[lg])),
-            "mean_cnr_small": _clean_float(np.mean(cnr[sm])),
-            "mean_cnr_large": _clean_float(np.mean(cnr[lg])),
         }
         if o.get("progressive"):
             progressive_payload = []
             for nk in sorted(o["progressive"].keys()):
                 snap = o["progressive"][nk]
-                cr_k = se.contrast_metrics(snap["env"], ph, o["xg"], o["zg"], False)
+                cr_k = se.contrast_metrics(snap["env"], ph, o["xg"], o["zg"])
                 progressive_payload.append(
                     {
                         "n_angles": int(nk),
@@ -310,27 +305,21 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     t_all = time.perf_counter()
 
-    # 1. Export all 12 B-Mode / Metrics JSON files
+    # 1. Export B-Mode / Metrics JSON files (Attenuation 0.7 dB/MHz/cm always ON per paper)
     bmode_files = []
     for ph_name in ["points", "inclusions", "speckle"]:
-        for use_att in [True, False]:
-            files = export_bmode_pair(
-                ph_name, use_att, args.mode, args.density, args.seed, args.noise_db, args.force
-            )
-            bmode_files.extend(files)
+        files = export_bmode_pair(
+            ph_name, True, args.mode, args.density, args.seed, args.noise_db, args.force
+        )
+        bmode_files.extend([f for f in files if f.endswith("_w1.json")])
 
-    # 2. Export Elastography presets
+    # 2. Export Elastography presets (Attenuation ON only)
     c_speeds = [1.5, 2.5, 4.0]
     f_freqs = [150, 200, 300]
     if args.elasto_grid == "full":
-        combos = [(att, c, f) for att in [True, False] for c in c_speeds for f in f_freqs]
+        combos = [(True, c, f) for c in c_speeds for f in f_freqs]
     else:
-        combos = []
-        for att in [True, False]:
-            for c in c_speeds:
-                combos.append((att, c, 200))
-            for f in [150, 300]:
-                combos.append((att, 2.5, f))
+        combos = [(True, c, 200) for c in c_speeds] + [(True, 2.5, f) for f in [150, 300]]
 
     elasto_entries = []
     for att, c, f in combos:

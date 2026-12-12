@@ -73,9 +73,9 @@ export default function App() {
   // In-memory cache for static JSON files (0 ms repeat toggle switching!)
   const dataCacheRef = useRef({})
 
-  // Sidebar controls (Eq. 22 broadband angle weights always ON per Montaldo et al., 2009)
+  // Sidebar controls (Attenuation 0.7 dB/MHz/cm & Eq. 22 angle weights always ON per Montaldo et al., 2009)
   const [mode, setMode] = useState('quick')
-  const [useAtt, setUseAtt] = useState(true)
+  const useAtt = true
   const angleWeights = true
   const [density, setDensity] = useState(2.5)
   const [seed, setSeed] = useState(1)
@@ -163,7 +163,6 @@ export default function App() {
           frame_rate_table: m.frame_rate_table,
         })
         if (m.defaults) {
-          setUseAtt(Boolean(m.defaults.use_att))
           setCShear(Number(m.defaults.c_shear))
           setFShear(Number(m.defaults.f_shear))
         }
@@ -467,7 +466,7 @@ export default function App() {
     <div className="layout">
       {/* SIDEBAR — Minimal & Clean */}
       <aside className="sidebar">
-        <h3>Controls</h3>
+        <h3>Display</h3>
 
         {!isStatic && (
           <div className="field">
@@ -479,14 +478,6 @@ export default function App() {
             </select>
           </div>
         )}
-
-        <label className="toggle-row">
-          <span>Attenuation (0.7 dB/MHz/cm)</span>
-          <input type="checkbox" checked={useAtt} onChange={(e) => setUseAtt(e.target.checked)} />
-        </label>
-
-        <div className="divider" />
-        <h3>Display</h3>
 
         <div className="field">
           <label>

@@ -686,7 +686,8 @@ def run_points(s: int, ph: dict, cfg: dict, progress_cb=None) -> dict:
 # ---------------------------------------------------------------------------
 # Quantitative Metrics (Montaldo et al., 2009)
 # ---------------------------------------------------------------------------
-def contrast_metrics(env: np.ndarray, ph: dict, xg: np.ndarray, zg: np.ndarray, do_cnr: bool = False) -> np.ndarray:
+def contrast_metrics(env: np.ndarray, ph: dict, xg: np.ndarray, zg: np.ndarray) -> np.ndarray:
+    """Inclusion Contrast Ratio (CR in dB) matching Montaldo et al. (2009)."""
     X, Z = np.meshgrid(xg, zg)
     vals = np.zeros(len(ph["inc"]), dtype=float)
     for k, ((cx, cz), r) in enumerate(zip(ph["inc"], ph["r"])):
@@ -695,12 +696,7 @@ def contrast_metrics(env: np.ndarray, ph: dict, xg: np.ndarray, zg: np.ndarray, 
         bg = (d > 1.5 * r) & (d < 2.5 * r)
         mi = float(np.mean(env[inside]))
         mb = float(np.mean(env[bg]))
-        if do_cnr:
-            si = float(np.std(env[inside]))
-            sb = float(np.std(env[bg]))
-            vals[k] = abs(mb - mi) / np.sqrt(si ** 2 + sb ** 2 + 1e-15)
-        else:
-            vals[k] = 20.0 * np.log10((mi + 1e-15) / (mb + 1e-15))
+        vals[k] = 20.0 * np.log10((mi + 1e-15) / (mb + 1e-15))
     return vals
 
 

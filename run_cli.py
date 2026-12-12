@@ -53,7 +53,7 @@ def main():
             out = se.run_points(s, ph, cfg_p) if ph_name == "points" else se.run_scenario(s, ph, cfg_p)
             print(f"  {out['name']:<12s} done in {out['runtime_s']:6.2f} s  ({out['frame_rate']:7.1f} Hz)")
             if ph_name == "inclusions":
-                cr = se.contrast_metrics(out["env"], ph, out["xg"], out["zg"], False)
+                cr = se.contrast_metrics(out["env"], ph, out["xg"], out["zg"])
                 sm = ph["r"] < 3.0 * cfg["lambda"]
                 print(f"      CR small(5λ)={np.mean(cr[sm]):.1f} dB | large(8λ)={np.mean(cr[~sm]):.1f} dB")
             elif ph_name == "points":

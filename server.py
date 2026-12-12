@@ -104,26 +104,21 @@ def handle_run_scenarios(body: dict) -> dict:
             item["bmode"] = _encode_f32(_downsample_z(o["bmode"], 320))
 
         if phantom == "inclusions":
-            cr = se.contrast_metrics(o["env"], ph, o["xg"], o["zg"], False)
-            cnr = se.contrast_metrics(o["env"], ph, o["xg"], o["zg"], True)
+            cr = se.contrast_metrics(o["env"], ph, o["xg"], o["zg"])
             sm = ph["r"] < 3.0 * cfg["lambda"]
             lg = ~sm
             item["metrics"] = {
                 "depths_mm": _clean_list(ph["inc"][sm, 1] * 1e3),
                 "cr_small": _clean_list(cr[sm]),
                 "cr_large": _clean_list(cr[lg]),
-                "cnr_small": _clean_list(cnr[sm]),
-                "cnr_large": _clean_list(cnr[lg]),
                 "mean_cr_small": _clean_float(np.mean(cr[sm])),
                 "mean_cr_large": _clean_float(np.mean(cr[lg])),
-                "mean_cnr_small": _clean_float(np.mean(cnr[sm])),
-                "mean_cnr_large": _clean_float(np.mean(cnr[lg])),
             }
             if o.get("progressive"):
                 progressive_payload = []
                 for nk in sorted(o["progressive"].keys()):
                     snap = o["progressive"][nk]
-                    cr_k = se.contrast_metrics(snap["env"], ph, o["xg"], o["zg"], False)
+                    cr_k = se.contrast_metrics(snap["env"], ph, o["xg"], o["zg"])
                     progressive_payload.append(
                         {
                             "n_angles": int(nk),

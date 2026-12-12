@@ -117,7 +117,8 @@ export default function App() {
     if (dataCacheRef.current[filename]) {
       return dataCacheRef.current[filename]
     }
-    const res = await fetch(`/data/${filename}`)
+    const url = filename === 'manifest.json' ? `/data/manifest.json?v=${Date.now()}` : `/data/${filename}`
+    const res = await fetch(url, filename === 'manifest.json' ? { cache: 'no-store' } : undefined)
     if (!res.ok) {
       throw new Error(`Dataset not found: ${filename}`)
     }

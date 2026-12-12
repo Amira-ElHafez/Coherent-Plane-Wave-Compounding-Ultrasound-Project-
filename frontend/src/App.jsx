@@ -73,10 +73,10 @@ export default function App() {
   // In-memory cache for static JSON files (0 ms repeat toggle switching!)
   const dataCacheRef = useRef({})
 
-  // Sidebar controls
+  // Sidebar controls (Eq. 22 broadband angle weights always ON per Montaldo et al., 2009)
   const [mode, setMode] = useState('quick')
   const [useAtt, setUseAtt] = useState(true)
-  const [angleWeights, setAngleWeights] = useState(true)
+  const angleWeights = true
   const [density, setDensity] = useState(2.5)
   const [seed, setSeed] = useState(1)
   const [dynRange, setDynRange] = useState(60)
@@ -164,7 +164,6 @@ export default function App() {
         })
         if (m.defaults) {
           setUseAtt(Boolean(m.defaults.use_att))
-          setAngleWeights(Boolean(m.defaults.angle_weights))
           setCShear(Number(m.defaults.c_shear))
           setFShear(Number(m.defaults.f_shear))
         }
@@ -517,11 +516,6 @@ export default function App() {
         <label className="toggle-row">
           <span>Attenuation (0.7 dB/MHz/cm)</span>
           <input type="checkbox" checked={useAtt} onChange={(e) => setUseAtt(e.target.checked)} />
-        </label>
-
-        <label className="toggle-row">
-          <span>Angle Weights (Eq. 22)</span>
-          <input type="checkbox" checked={angleWeights} onChange={(e) => setAngleWeights(e.target.checked)} />
         </label>
 
         <div className="divider" />

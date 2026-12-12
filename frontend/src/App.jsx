@@ -18,6 +18,58 @@ const SCENARIO_LIST = [
   { id: 7, label: 'S7 71 ang (176 Hz)' },
 ]
 
+function ColorBar({ gradient, ticks, unit, height = 270 }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'stretch', gap: 5, height, userSelect: 'none' }}>
+      <div
+        style={{
+          width: 13,
+          height: '100%',
+          borderRadius: 4,
+          border: '1px solid #cbd5e1',
+          background: gradient,
+        }}
+      />
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          fontSize: '0.7rem',
+          fontWeight: 600,
+          color: '#475569',
+          lineHeight: 1,
+          minWidth: 34,
+        }}
+      >
+        {ticks.map((t, i) => (
+          <span key={i}>{t}</span>
+        ))}
+      </div>
+      {unit && (
+        <div
+          style={{
+            writingMode: 'vertical-rl',
+            transform: 'rotate(180deg)',
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            color: '#334155',
+            textAlign: 'center',
+          }}
+        >
+          {unit}
+        </div>
+      )}
+    </div>
+  )
+}
+
+const RDBU_GRADIENT =
+  'linear-gradient(to bottom, rgb(255,46,38) 0%, rgb(255,150,146) 25%, rgb(255,255,255) 50%, rgb(145,181,255) 75%, rgb(36,107,255) 100%)'
+
+const TURBO_GRADIENT =
+  'linear-gradient(to bottom, rgb(128,0,0) 0%, rgb(255,64,0) 18%, rgb(255,255,0) 38%, rgb(0,255,128) 58%, rgb(0,191,255) 78%, rgb(0,0,128) 100%)'
+
 function BModeCanvas({ encoded, dynRange, cmap, title, subtitle, aspect = 0.42 }) {
   const ref = useRef(null)
   const decoded = useMemo(() => decodeF32(encoded), [encoded])
@@ -617,7 +669,21 @@ export default function App() {
                 <h4>🎬 Live Progressive Compounding (Paper Fig. 11 — 1 → 71 Angles)</h4>
                 <div className="grid-2" style={{ gridTemplateColumns: 'auto 1fr', alignItems: 'center', gap: 22 }}>
                   <div className="canvas-box" style={{ padding: '12px 18px' }}>
-                    <canvas ref={progCanvasRef} style={{ height: 360, width: 162 }} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <canvas ref={progCanvasRef} style={{ height: 350, width: 158 }} />
+                      <ColorBar
+                        height={350}
+                        gradient={
+                          cmap === 'inferno'
+                            ? 'linear-gradient(to bottom, #ffffff, #f59e0b, #b91c1c, #3b0764, #000000)'
+                            : cmap === 'bone'
+                              ? 'linear-gradient(to bottom, #ffffff, #cbd5e1, #64748b, #1e293b, #000000)'
+                              : 'linear-gradient(to bottom, #ffffff, #94a3b8, #475569, #000000)'
+                        }
+                        ticks={['0', `-${Math.round(dynRange / 2)}`, `-${dynRange}`]}
+                        unit="dB"
+                      />
+                    </div>
                     <div className="canvas-caption">
                       {activeProgSnap.n_angles} Angle{activeProgSnap.n_angles > 1 ? 's' : ''} · {activeProgSnap.frame_rate} Hz
                     </div>
@@ -1020,17 +1086,31 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* 3 Synchronized Real-Time Canvases */}
+                  {/* 3 Synchronized Real-Time Canvases with Publication Colorbars */}
                   <div className="grid-3">
                     <div className="canvas-box">
-                      <canvas ref={tissueCanvasRef} style={{ maxHeight: 300, objectFit: 'contain' }} />
-                      <div className="canvas-caption">1. Live Deforming Tissue Mesh (Visualized Motion)</div>
+                      <canvas ref={tissueCanvasRef} style={{ height: 270, width: 250 }} />
+                      <div className="canvas-caption">1. Live Deforming Tissue Mesh</div>
                       <div style={{ fontSize: '0.73rem', color: '#64748b' }}>
-                        Blue = down · Red = up · Dashed = +20 dB boundary
+                        Red = up · Blue = down · Dashed = +20 dB edge
                       </div>
                     </div>
                     <div className="canvas-box">
-                      <canvas ref={dispCanvasRef} style={{ maxHeight: 300, objectFit: 'contain' }} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <canvas ref={dispCanvasRef} style={{ height: 270, width: 215 }} />
+                        <ColorBar
+                          height={270}
+                          gradient={RDBU_GRADIENT}
+                          ticks={[
+                            `+${elVmax.toFixed(0)}`,
+                            `+${(elVmax / 2).toFixed(0)}`,
+                            '0',
+                            `-${(elVmax / 2).toFixed(0)}`,
+                            `-${elVmax.toFixed(0)}`,
+                          ]}
+                          unit="Disp (µm)"
+                        />
+                      </div>
                       <div className="canvas-caption">
                         2. Propagating Shear Wave (Fig. 14) · t = {curTimeMs.toFixed(2)} ms
                       </div>
@@ -1039,10 +1119,18 @@ export default function App() {
                       </div>
                     </div>
                     <div className="canvas-box">
-                      <canvas ref={speedCanvasRef} style={{ maxHeight: 300, objectFit: 'contain' }} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <canvas ref={speedCanvasRef} style={{ height: 270, width: 215 }} />
+                        <ColorBar
+                          height={270}
+                          gradient={TURBO_GRADIENT}
+                          ticks={['4.0', '3.1', '2.3', '1.4', '0.5']}
+                          unit="Speed (m/s)"
+                        />
+                      </div>
                       <div className="canvas-caption">3. Local Shear Speed Map (Fig. 15)</div>
                       <div style={{ fontSize: '0.73rem', color: '#64748b' }}>
-                        True speed = {activeElRun.true_speed} m/s (Turbo 0.5–4.0 m/s)
+                        True speed = {activeElRun.true_speed} m/s · Gray = failed TOF
                       </div>
                     </div>
                   </div>
@@ -1093,7 +1181,22 @@ export default function App() {
                 {/* Multi-Angle Comparison (Paper Fig. 15: 1, 3, 5, 10 angles) */}
                 {Object.keys(elRuns).length >= 2 && (
                   <div className="card">
-                    <h4>📊 Multi-Angle Elastography Comparison (Paper Fig. 15)</h4>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+                      <h4 style={{ margin: 0 }}>📊 Multi-Angle Elastography Comparison (Paper Fig. 15)</h4>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.75rem', fontWeight: 600, color: '#475569' }}>
+                        <span>0.5 m/s</span>
+                        <div
+                          style={{
+                            width: 140,
+                            height: 11,
+                            borderRadius: 4,
+                            border: '1px solid #cbd5e1',
+                            background: 'linear-gradient(to right, rgb(0,0,128) 0%, rgb(0,191,255) 22%, rgb(0,255,128) 42%, rgb(255,255,0) 62%, rgb(255,64,0) 82%, rgb(128,0,0) 100%)',
+                          }}
+                        />
+                        <span>4.0 m/s</span>
+                      </div>
+                    </div>
                     <div className="grid-4">
                       {Object.keys(elRuns)
                         .map(Number)

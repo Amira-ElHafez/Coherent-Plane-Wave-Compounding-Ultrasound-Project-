@@ -433,39 +433,6 @@ export default function App() {
     )
   }
 
-  // Export / Import JSON session
-  function exportBundle() {
-    const bundle = { results, progressive, elRuns }
-    const blob = new Blob([JSON.stringify(bundle)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'ultrasound_demo_bundle.json'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  function importBundle(evt) {
-    const file = evt.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(reader.result)
-        if (data.results) setResults(data.results)
-        if (data.progressive) setProgressive(data.progressive)
-        if (data.elRuns) {
-          setElRuns(data.elRuns)
-          const keys = Object.keys(data.elRuns)
-          if (keys.length > 0) setActiveElKey(keys[keys.length - 1])
-        }
-      } catch {
-        setErrorMsg('Invalid JSON bundle file.')
-      }
-    }
-    reader.readAsText(file)
-  }
-
   const isStatic = runtimeMode === 'static'
   const currentPhResults = results[phantom] || {}
   const visiblePhKeys = Object.keys(currentPhResults)
@@ -572,15 +539,6 @@ export default function App() {
             <div className="hero-meta">
               Montaldo et al. (2009) · 124 Active Elements · 4.5 MHz · F# 1.75 · PRF 12.5 kHz
             </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button className="btn" onClick={exportBundle} title="Save session to .json">
-              ⬇ Save
-            </button>
-            <label className="btn" style={{ margin: 0, display: 'inline-block' }} title="Load saved .json session">
-              📂 Load
-              <input type="file" accept=".json" onChange={importBundle} style={{ display: 'none' }} />
-            </label>
           </div>
         </div>
 
